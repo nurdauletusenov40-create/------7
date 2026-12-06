@@ -1,0 +1,27 @@
+@model CampusConnect.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Тіркелу";
+}
+<section class="auth-card">
+    <h1>Жаңа тіркелгі</h1>
+    <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="field-validation"></span>
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="field-validation"></span>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="field-validation"></span>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" />
+        <span asp-validation-for="Password" class="field-validation"></span>
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" class="form-control" />
+        <span asp-validation-for="ConfirmPassword" class="field-validation"></span>
+        <button type="submit" class="button button-primary">Тіркелу</button>
+    </form>
+    <p><a asp-action="Login">Тіркелгі бар болса — кіру</a></p>
+</section>

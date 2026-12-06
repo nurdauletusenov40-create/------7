@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#263b63" />
+    <title>@ViewData["Title"] · CampusConnect</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+                <span class="brand-name">Campus<span>Connect</span><small>УНИВЕРСИТЕТ ЖҮЙЕСІ</small></span>
+            </a>
+            <div class="nav-caption">НЕГІЗГІ БӨЛІМ</div>
+            <nav class="side-nav" aria-label="Негізгі навигация">
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span>Басқару тақтасы</a>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Students" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Students" asp-action="Index"><span class="nav-icon">♙</span>Студенттер</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")" asp-controller="Students" asp-action="Create"><span class="nav-icon">＋</span>Студент қосу</a>
+                }
+            </nav>
+            <div class="nav-caption nav-caption-lower">АҚПАРАТ</div>
+            <nav class="side-nav">
+                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "About" ? "active" : "")" asp-controller="Home" asp-action="About"><span class="nav-icon">ⓘ</span>Жоба туралы</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="campus-card"><span class="campus-dot"></span><span><strong>Кампус жүйесі</strong><small>Әкімшілік порталы</small></span></div>
+                <div class="sidebar-footer">© @DateTime.UtcNow.Year CampusConnect</div>
+            </div>
+        </aside>
+        <main class="main-area">
+            <header class="topbar">
+                <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span><span></span></span>CampusConnect</div>
+                <div class="breadcrumb"><span>Кампус</span><b>/</b><strong>@ViewData["Title"]</strong></div>
+                <a class="topbar-search" asp-controller="Students" asp-action="Index"><span>⌕</span> Студент іздеу <kbd>/</kbd></a>
+                <div class="profile-chip">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="profile-initial">@((User.Identity.Name ?? "К")[0])</span>
+                        <span><strong>@User.Identity.Name</strong><small>@(User.IsInRole("Admin") ? "Әкімші" : "Студент")</small></span>
+                        <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="button button-quiet">Шығу</button></form>
+                    }
+                    else
+                    {
+                        <a class="button button-quiet" asp-controller="Account" asp-action="Login">Кіру</a>
+                        <a class="button button-primary" asp-controller="Account" asp-action="Register">Тіркелу</a>
+                    }
+                </div>
+            </header>
+            <div class="page-content">
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="notice notice-success" role="status"><span>✓</span>@success<button type="button" class="notice-close" aria-label="Хабарламаны жабу">×</button></div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="notice notice-error" role="alert"><span>!</span>@error<button type="button" class="notice-close" aria-label="Хабарламаны жабу">×</button></div>
+                }
+                @RenderBody()
+            </div>
+            <footer class="page-footer"><span>CampusConnect · Университет қауымдастығын біріктіреміз</span><span>Қазақша интерфейс</span></footer>
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

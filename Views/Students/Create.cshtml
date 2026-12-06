@@ -1,0 +1,13 @@
+@model StudentFormViewModel
+@{
+    ViewData["Title"] = "Студент қосу";
+}
+
+<section class="page-heading">
+    <div><span class="eyebrow">ЖАҢА ПРОФИЛЬ</span><h1>Студент қосу</h1><p>Студенттің негізгі деректерін енгізіңіз.</p></div>
+    <a class="button button-quiet" asp-action="Index">← Тізімге қайту</a>
+</section>
+<partial name="_Form" model="Model" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

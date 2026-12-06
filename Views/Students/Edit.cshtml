@@ -1,0 +1,13 @@
+@model StudentFormViewModel
+@{
+    ViewData["Title"] = "Профильді өңдеу";
+}
+
+<section class="page-heading">
+    <div><span class="eyebrow">ПРОФИЛЬДІ БАСҚАРУ</span><h1>Деректерді өңдеу</h1><p>Өзгерістерді сақтамас бұрын ақпаратты тексеріңіз.</p></div>
+    <a class="button button-quiet" asp-action="Index">← Тізімге қайту</a>
+</section>
+<partial name="_Form" model="Model" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

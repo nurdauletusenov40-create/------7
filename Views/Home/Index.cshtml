@@ -1,0 +1,82 @@
+@model CampusConnect.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Басқару тақтасы";
+}
+
+<section class="welcome-banner">
+    <div>
+        <span class="eyebrow">КАМПУС ӘКІМШІЛІГІ</span>
+        <h1>Қайырлы күн!</h1>
+        <p>Студенттер қауымдастығының бүгінгі көрінісі.</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a class="button button-light" asp-controller="Students" asp-action="Create">＋ Студент қосу</a>
+    }
+</section>
+
+<section class="stats-grid" aria-label="Студенттер статистикасы">
+    <article class="stat-card">
+        <span class="stat-icon indigo">♙</span>
+        <span class="stat-label">Барлық студент</span>
+        <strong>@Model.TotalStudents</strong>
+        <span class="stat-note">Тіркелген профильдер</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon orange">▦</span>
+        <span class="stat-label">Мамандықтар</span>
+        <strong>@Model.SpecialtyCount</strong>
+        <span class="stat-note">Бірегей бағыттар</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon mint">◉</span>
+        <span class="stat-label">Фотосы бар</span>
+        <strong>@Model.StudentsWithPhotos</strong>
+        <span class="stat-note">Жеке сурет жүктелген</span>
+    </article>
+    <article class="stat-card action-card">
+        <span class="stat-icon violet">↗</span>
+        <span class="stat-label">Жылдам әрекет</span>
+        <a asp-controller="Students" asp-action="Index">Студенттер тізімі <span aria-hidden="true">→</span></a>
+        <span class="stat-note">Іздеу және басқару</span>
+    </article>
+</section>
+
+<div class="dashboard-columns">
+    <section class="panel recent-panel">
+        <div class="panel-heading">
+            <div><span class="eyebrow">СОҢҒЫ ЖАҢАРТУЛАР</span><h2>Жақында қосылғандар</h2></div>
+            <a class="text-link" asp-controller="Students" asp-action="Index">Барлығын көру →</a>
+        </div>
+        @if (Model.RecentlyAdded.Count == 0)
+        {
+            <div class="empty-inline"><span class="empty-mark">＋</span><div><strong>Әзірге студент жоқ</strong><p>Алғашқы профильді тіркеуден бастаңыз.</p></div><a asp-controller="Students" asp-action="Create">Қосу</a></div>
+        }
+        else
+        {
+            <div class="activity-list">
+                @foreach (var student in Model.RecentlyAdded)
+                {
+                    <a class="activity-item" asp-controller="Students" asp-action="Details" asp-route-id="@student.Id">
+                        @if (student.ProfileImagePath is not null)
+                        {
+                            <img class="avatar avatar-small" src="@Url.Action("ProfileImage", "Students", new { id = student.Id })" alt="" />
+                        }
+                        else
+                        {
+                            <span class="avatar avatar-small avatar-fallback">@student.FirstName[..1]@student.LastName[..1]</span>
+                        }
+                        <span class="activity-copy"><strong>@student.FirstName @student.LastName</strong><small>@student.Specialty · @student.Email</small></span>
+                        <span class="activity-arrow">→</span>
+                    </a>
+                }
+            </div>
+        }
+    </section>
+    <aside class="panel quick-panel">
+        <span class="eyebrow">ЖҰМЫС ҚҰРАЛДАРЫ</span><h2>Жылдам қолжетімділік</h2>
+        <a class="quick-link" asp-controller="Students" asp-action="Create"><span class="quick-symbol">＋</span><span><strong>Жаңа профиль</strong><small>Студентті жүйеге тіркеу</small></span><b>→</b></a>
+        <a class="quick-link" asp-controller="Students" asp-action="Index"><span class="quick-symbol quick-symbol-blue">⌕</span><span><strong>Студент іздеу</strong><small>Аты немесе мамандығы бойынша</small></span><b>→</b></a>
+        <a class="quick-link" asp-controller="Home" asp-action="About"><span class="quick-symbol quick-symbol-orange">ⓘ</span><span><strong>Жоба туралы</strong><small>CampusConnect платформасы</small></span><b>→</b></a>
+    </aside>
+</div>

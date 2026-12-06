@@ -1,0 +1,33 @@
+@model CampusConnect.Models.Student
+@{
+    ViewData["Title"] = "Студент профилі";
+    var initials = $"{Model.FirstName[..1]}{Model.LastName[..1]}";
+}
+
+<section class="page-heading">
+    <div><span class="eyebrow">СТУДЕНТТЕР ҚАУЫМДАСТЫҒЫ</span><h1>Студент профилі</h1><p>Жеке профиль ақпараты және байланыс деректері.</p></div>
+    <a class="button button-quiet" asp-action="Index">← Студенттерге қайту</a>
+</section>
+<section class="profile-hero">
+    @if (Model.ProfileImagePath is not null)
+    {
+        <img class="profile-photo" src="@Url.Action("ProfileImage", new { id = Model.Id })" alt="@Model.FirstName @Model.LastName фотосы" />
+    }
+    else
+    {
+        <div class="profile-photo profile-photo-fallback" aria-label="Әдепкі профиль бейнесі">@initials</div>
+    }
+    <div class="profile-info">
+        <span class="eyebrow">СТУДЕНТ · № @Model.Id.ToString("D4")</span>
+        <h1>@Model.FirstName @Model.LastName</h1>
+        <p>@Model.Specialty</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="profile-actions"><a class="button button-light" asp-action="Edit" asp-route-id="@Model.Id">✎ Профильді өңдеу</a></div>
+    }
+</section>
+<section class="profile-details">
+    <article class="detail-card"><span>Электрондық пошта</span><strong>@Model.Email</strong></article>
+    <article class="detail-card"><span>Студент ID</span><strong class="detail-id">#@Model.Id.ToString("D4")</strong></article>
+</section>

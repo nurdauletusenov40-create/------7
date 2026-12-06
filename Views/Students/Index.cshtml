@@ -1,0 +1,112 @@
+@model StudentListViewModel
+@{
+    ViewData["Title"] = "Студенттер";
+}
+
+<section class="page-heading">
+    <div><span class="eyebrow">КАМПУС ҚАУЫМДАСТЫҒЫ</span><h1>Студенттер</h1><p>Студент профильдерін іздеу және басқару.</p></div>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="heading-actions"><a class="button button-primary" asp-action="Create">＋ Студент қосу</a></div>
+    }
+</section>
+
+<section class="panel">
+    <div class="panel-toolbar">
+        <form class="search-form" asp-action="Index" method="get">
+            <label class="input-wrap"><span aria-hidden="true">⌕</span><input class="search-input" type="search" name="searchString" value="@Model.SearchString" placeholder="Аты, тегі немесе мамандығы бойынша іздеу..." aria-label="Студенттерді іздеу" /></label>
+            <button type="submit" class="button button-primary">Іздеу</button>
+            @if (!string.IsNullOrEmpty(Model.SearchString))
+            {
+                <a class="button button-quiet" asp-action="Index">Тазарту</a>
+            }
+        </form>
+        <span class="record-count">Нәтиже: <strong>@Model.TotalCount</strong></span>
+    </div>
+
+    @if (Model.Students.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-illustration" aria-hidden="true">⌕</div>
+            <h2>@(string.IsNullOrEmpty(Model.SearchString) ? "Әзірге студент тіркелмеген" : "Сәйкес студент табылмады")</h2>
+            <p>@(string.IsNullOrEmpty(Model.SearchString) ? "Кампус қауымдастығын қалыптастыру үшін алғашқы студент профилін қосыңыз." : $"«{Model.SearchString}» сұрауы бойынша нәтиже жоқ. Басқа сөзбен іздеп көріңіз.")</p>
+            <div class="empty-actions">
+                @if (!string.IsNullOrEmpty(Model.SearchString))
+                {
+                    <a class="button button-quiet" asp-action="Index">Іздеуді тазарту</a>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="button button-primary" asp-action="Create">＋ Студент қосу</a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="student-table">
+                <thead><tr><th>СТУДЕНТ</th><th>МАМАНДЫҒЫ</th><th>ЭЛЕКТРОНДЫҚ ПОШТА</th><th>ID</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var student in Model.Students)
+                    {
+                        <tr>
+                            <td>
+                                <a class="student-identity" asp-action="Details" asp-route-id="@student.Id">
+                                    @if (student.ProfileImagePath is not null)
+                                    {
+                                        <img class="avatar" src="@Url.Action("ProfileImage", new { id = student.Id })" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar avatar-fallback">@student.FirstName[..1]@student.LastName[..1]</span>
+                                    }
+                                    <span><strong>@student.FirstName @student.LastName</strong><small>Студент профилі</small></span>
+                                </a>
+                            </td>
+                            <td><span class="specialty-pill">@student.Specialty</span></td>
+                            <td class="email-cell">@student.Email</td>
+                            <td>#@student.Id.ToString("D4")</td>
+                            <td><div class="row-actions">
+                                <a class="icon-button" asp-action="Details" asp-route-id="@student.Id" title="Профильді көру" aria-label="Профильді көру">↗</a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a class="icon-button" asp-action="Edit" asp-route-id="@student.Id" title="Өңдеу" aria-label="Өңдеу">✎</a>
+                                    <a class="icon-button delete" asp-action="Delete" asp-route-id="@student.Id" title="Өшіру" aria-label="Өшіру">×</a>
+                                }
+                            </div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <span class="pagination-info">@Model.FirstRecordNumber–@Model.LastRecordNumber / @Model.TotalCount студент</span>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="page-links" aria-label="Беттер">
+                    @if (Model.PageNumber <= 1)
+                    {
+                        <span class="page-link disabled" aria-disabled="true" aria-label="Алдыңғы бет">‹</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" asp-action="Index" asp-route-searchString="@Model.SearchString" asp-route-pageNumber="@(Model.PageNumber - 1)" aria-label="Алдыңғы бет">‹</a>
+                    }
+                    @for (var page = 1; page <= Model.TotalPages; page++)
+                    {
+                        <a class="page-link @(page == Model.PageNumber ? "active" : "")" aria-current="@(page == Model.PageNumber ? "page" : null)" asp-action="Index" asp-route-searchString="@Model.SearchString" asp-route-pageNumber="@(page)">@(page)</a>
+                    }
+                    @if (Model.PageNumber >= Model.TotalPages)
+                    {
+                        <span class="page-link disabled" aria-disabled="true" aria-label="Келесі бет">›</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" asp-action="Index" asp-route-searchString="@Model.SearchString" asp-route-pageNumber="@(Model.PageNumber + 1)" aria-label="Келесі бет">›</a>
+                    }
+                </nav>
+            }
+        </div>
+    }
+</section>
